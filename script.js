@@ -408,10 +408,11 @@ Response: 200 OK -> { "predicted_price": "<model_output>" }`
         for (let i = 1; i < trailPoints.length; i++) {
           const p0 = trailPoints[i - 1];
           const p1 = trailPoints[i];
-          const alpha = Math.min(p0.life, p1.life) * (p1.dragging ? 0.75 : 0.42);
+          if (p1.breakLine) continue;
+          const alpha = Math.min(p0.life, p1.life) * (p1.dragging ? 0.78 : 0.42);
           ctx.strokeStyle = i % 2 === 0 ? palette[0] : palette[1];
           ctx.globalAlpha = Math.max(0, alpha);
-          ctx.lineWidth = (p1.dragging ? 2.6 : 1.6) * p1.life;
+          ctx.lineWidth = (p1.dragging ? 2.8 : 1.6) * p1.life;
           ctx.beginPath();
           ctx.moveTo(p0.x, p0.y);
           ctx.lineTo(p1.x, p1.y);
@@ -448,40 +449,71 @@ Response: 200 OK -> { "predicted_price": "<model_output>" }`
       }
     }
 
+    function pushTrailPoint(x, y, dragging, forceBreak = false) {
+      const prev = trailPoints[trailPoints.length - 1];
+      const tooFar = prev ? Math.hypot(x - prev.x, y - prev.y) > 150 : false;
+      trailPoints.push({ x, y, life: 1, dragging, breakLine: forceBreak || tooFar });
+      if (trailPoints.length > 28) {
+        trailPoints.shift();
+      }
+    }
+
+    function triggerBurst(x, y, dragging, forceBreak = false) {
+      pushTrailPoint(x, y, dragging, forceBreak);
+      const now = performance.now();
+      const interval = dragging ? 20 : 48;
+      if (forceBreak || now - lastSpawnTime >= interval) {
+        lastSpawnTime = now;
+        spawnCodeParticle(x, y, dragging);
+      }
+      startLoop();
+    }
+
     resizeCanvas();
     window.addEventListener("resize", resizeCanvas);
 
+    // Desktop mouse & stylus support
     window.addEventListener("pointerdown", (e) => {
       if (e.pointerType === "touch") return;
       isPointerDown = true;
-      trailPoints.push({ x: e.clientX, y: e.clientY, life: 1, dragging: true });
-      spawnCodeParticle(e.clientX, e.clientY, true);
-      startLoop();
+      triggerBurst(e.clientX, e.clientY, true, true);
     });
 
-    window.addEventListener("pointerup", () => {
+    window.addEventListener("pointerup", (e) => {
+      if (e.pointerType === "touch") return;
       isPointerDown = false;
     });
 
-    window.addEventListener("pointercancel", () => {
+    window.addEventListener("pointercancel", (e) => {
+      if (e.pointerType === "touch") return;
       isPointerDown = false;
     });
 
     window.addEventListener("pointermove", (e) => {
       if (e.pointerType === "touch") return;
       const dragging = isPointerDown || e.buttons === 1;
-      trailPoints.push({ x: e.clientX, y: e.clientY, life: 1, dragging });
-      if (trailPoints.length > 26) {
-        trailPoints.shift();
-      }
-
-      const now = performance.now();
-      const interval = dragging ? 22 : 48;
-      if (now - lastSpawnTime >= interval) {
-        lastSpawnTime = now;
-        spawnCodeParticle(e.clientX, e.clientY, dragging);
-      }
-      startLoop();
+      triggerBurst(e.clientX, e.clientY, dragging, false);
     });
+
+    // Mobile touch drag support (passive so scrolling stays silky-smooth)
+    window.addEventListener(
+      "touchstart",
+      (e) => {
+        const touch = e.touches[0];
+        if (!touch) return;
+        triggerBurst(touch.clientX, touch.clientY, true, true);
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "touchmove",
+      (e) => {
+        const touch = e.touches[0];
+        if (!touch) return;
+        triggerBurst(touch.clientX, touch.clientY, true, false);
+      },
+      { passive: true }
+    );
   }
 })();

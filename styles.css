@@ -6,8 +6,8 @@
 :root {
   --bg: #070a14;
   --bg-alt: #0c1120;
-  --surface: #11182c;
-  --surface-hover: #17203a;
+  --surface: rgba(17, 24, 44, 0.78);
+  --surface-hover: rgba(23, 32, 58, 0.9);
   --surface-code: #0a0e1a;
   --border: rgba(148, 163, 184, 0.16);
   --border-strong: rgba(148, 163, 184, 0.3);
@@ -26,8 +26,10 @@
   --header-bg: rgba(7, 10, 20, 0.84);
   --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.5);
   --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.25);
+  --inner-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --radius-sm: 8px;
@@ -60,6 +62,7 @@
   --header-bg: rgba(248, 250, 252, 0.88);
   --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.08);
   --shadow-sm: 0 6px 20px rgba(15, 23, 42, 0.05);
+  --inner-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 /* Reset & Base */
@@ -79,12 +82,16 @@ body {
   font-family: var(--font-sans);
   background-color: var(--bg);
   color: var(--text);
-  line-height: 1.65;
+  line-height: 1.68;
+  letter-spacing: 0.005em;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
   background-image:
-    radial-gradient(circle at 12% 0%, rgba(99, 102, 241, 0.13), transparent 42%),
-    radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.1), transparent 38%);
+    radial-gradient(circle at 12% 0%, rgba(99, 102, 241, 0.14), transparent 42%),
+    radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.11), transparent 38%),
+    linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
 }
 
 a {
@@ -366,11 +373,12 @@ pre {
 }
 
 .hero-title {
-  margin: 0 0 1.2rem;
-  font-size: clamp(2.15rem, 4.1vw, 3.2rem);
-  line-height: 1.14;
-  letter-spacing: -0.03em;
-  font-weight: 800;
+  margin: 0 0 1.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.1vw, 3.2rem);
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  font-weight: 700;
 }
 
 .gradient-text {
@@ -429,11 +437,13 @@ pre {
   display: flex;
   align-items: center;
   gap: 1.15rem;
-  padding: 1rem 1.15rem;
+  padding: 1.05rem 1.2rem;
   border-radius: var(--radius-lg);
   background: var(--surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-sm), var(--inner-sheen);
   position: relative;
   overflow: hidden;
 }
@@ -644,19 +654,41 @@ pre {
 }
 
 .highlight-card {
+  position: relative;
   background: var(--surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 1.15rem 1.25rem;
-  box-shadow: var(--shadow-sm);
+  padding: 1.2rem 1.3rem;
+  box-shadow: var(--shadow-sm), var(--inner-sheen);
+  overflow: hidden;
+  transition: transform var(--transition), border-color var(--transition);
+}
+
+.highlight-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+  opacity: 0.65;
+}
+
+.highlight-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-border);
 }
 
 .highlight-value {
   display: block;
+  font-family: var(--font-display);
   font-size: 1.18rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
-  margin-bottom: 0.2rem;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.25rem;
 }
 
 .highlight-label {
@@ -689,9 +721,10 @@ pre {
 
 .section-title {
   margin: 0 0 0.55rem;
-  font-size: clamp(1.65rem, 2.8vw, 2.2rem);
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
 
 .section-subtitle {
@@ -709,9 +742,12 @@ pre {
 
 .skill-card {
   background: var(--surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 1.4rem;
+  padding: 1.45rem;
+  box-shadow: var(--inner-sheen);
   transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
 }
 
@@ -930,9 +966,12 @@ pre {
   display: flex;
   flex-direction: column;
   background: var(--surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 1.5rem;
+  padding: 1.55rem;
+  box-shadow: var(--inner-sheen);
   transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
 }
 
@@ -1450,8 +1489,49 @@ a.contact-value:hover {
 }
 
 @media (max-width: 720px) {
+  body {
+    font-size: 15.5px;
+    line-height: 1.76;
+    letter-spacing: 0.015em;
+    word-spacing: 0.04em;
+  }
+
+  .container {
+    width: min(100% - 2rem, var(--max-width));
+  }
+
+  .hero {
+    padding: 3rem 0 2.75rem;
+  }
+
+  .hero-title {
+    font-size: clamp(1.9rem, 7.2vw, 2.35rem);
+    line-height: 1.24;
+    letter-spacing: 0;
+  }
+
+  .section-title {
+    line-height: 1.25;
+    letter-spacing: 0;
+  }
+
+  .hero-summary,
+  .section-subtitle,
+  .project-desc,
+  .project-points,
+  .timeline-points,
+  .achievement-card p {
+    line-height: 1.74;
+    letter-spacing: 0.014em;
+  }
+
+  .tag {
+    padding: 0.4rem 0.78rem;
+    letter-spacing: 0.012em;
+  }
+
   .section {
-    padding: 4rem 0;
+    padding: 3.75rem 0;
   }
 
   .nav-cta {
@@ -1469,8 +1549,11 @@ a.contact-value:hover {
     right: 0;
     flex-direction: column;
     align-items: stretch;
-    padding: 0.75rem 1.25rem 1rem;
-    background: var(--bg);
+    gap: 0.3rem;
+    padding: 0.9rem 1.25rem 1.15rem;
+    background: var(--header-bg);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     border-bottom: 1px solid var(--border);
     box-shadow: var(--shadow-lg);
     display: none;
@@ -1478,6 +1561,11 @@ a.contact-value:hover {
 
   .nav-links.is-open {
     display: flex;
+  }
+
+  .nav-link {
+    padding: 0.65rem 0.9rem;
+    font-size: 1rem;
   }
 
   .skills-grid,
@@ -1492,6 +1580,7 @@ a.contact-value:hover {
 
   .portrait-card {
     flex-direction: row;
+    padding: 0.95rem 1rem;
   }
 
   .portrait-frame {
