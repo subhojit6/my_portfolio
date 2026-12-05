@@ -321,66 +321,416 @@ Response: 200 OK -> { "predicted_price": "<model_output>" }`
   }
 
   // --------------------------------------------------------------------------
-  // Background glow spotlight (mouse move + mobile touch) & coding trail
+  // Christmas snowfall, interactive reindeer & coding trail
   // --------------------------------------------------------------------------
-  const bgGlowEl = document.getElementById("bg-glow");
+  const snowCanvas = document.getElementById("snow-canvas");
+  const reindeerEl = document.getElementById("reindeer-companion");
+  const reindeerBubble = document.getElementById("reindeer-bubble");
+  const holidayToggle = document.getElementById("holiday-toggle");
   const fxCanvas = document.getElementById("cursor-fx-canvas");
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  if (bgGlowEl && !prefersReducedMotion.matches) {
-    let glowTargetX = window.innerWidth * 0.5;
-    let glowTargetY = window.innerHeight * 0.28;
-    let glowCurrentX = glowTargetX;
-    let glowCurrentY = glowTargetY;
-    let glowTargetAlpha = 0.55;
-    let glowCurrentAlpha = 0.55;
-    let glowRafId = null;
+  let holidayEnabled = localStorage.getItem("portfolio-holiday") !== "off";
+  if (!holidayEnabled) {
+    root.classList.add("is-holiday-disabled");
+    holidayToggle?.classList.remove("is-holiday-on");
+    holidayToggle?.setAttribute("aria-pressed", "false");
+  }
 
-    function tickGlow() {
-      glowCurrentX += (glowTargetX - glowCurrentX) * 0.14;
-      glowCurrentY += (glowTargetY - glowCurrentY) * 0.14;
-      glowCurrentAlpha += (glowTargetAlpha - glowCurrentAlpha) * 0.08;
+  // --------------------------------------------------------------------------
+  // Falling Snowflakes across the whole UI
+  // --------------------------------------------------------------------------
+  let snowStart = () => {};
+  let snowStop = () => {};
 
-      bgGlowEl.style.setProperty("--glow-x", `${glowCurrentX.toFixed(1)}px`);
-      bgGlowEl.style.setProperty("--glow-y", `${glowCurrentY.toFixed(1)}px`);
-      bgGlowEl.style.setProperty("--glow-alpha", glowCurrentAlpha.toFixed(3));
+  if (snowCanvas && !prefersReducedMotion.matches) {
+    const sCtx = snowCanvas.getContext("2d");
+    let sDpr = Math.min(window.devicePixelRatio || 1, 2);
+    let sW = window.innerWidth;
+    let sH = window.innerHeight;
+    let snowRafId = null;
+    let snowTime = 0;
+    let windBias = 0;
+    const flakes = [];
 
-      const settled =
-        Math.abs(glowTargetX - glowCurrentX) < 0.35 &&
-        Math.abs(glowTargetY - glowCurrentY) < 0.35 &&
-        Math.abs(glowTargetAlpha - glowCurrentAlpha) < 0.005;
-
-      if (!settled) {
-        glowRafId = window.requestAnimationFrame(tickGlow);
-      } else {
-        glowRafId = null;
-      }
+    function createFlake(randomY = false) {
+      const layer = Math.random();
+      const radius = 1.1 + layer * 2.8;
+      return {
+        x: Math.random() * sW,
+        y: randomY ? Math.random() * sH : -12 - Math.random() * 40,
+        r: radius,
+        speedY: 0.45 + layer * 1.15,
+        swayAmp: 0.35 + layer * 0.65,
+        swayFreq: 0.008 + Math.random() * 0.015,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.28 + layer * 0.56,
+        crystal: layer > 0.84
+      };
     }
 
-    function moveGlow(x, y, alpha = 1) {
-      glowTargetX = x;
-      glowTargetY = y;
-      glowTargetAlpha = alpha;
-      if (glowRafId === null) {
-        glowRafId = window.requestAnimationFrame(tickGlow);
-      }
+    function resizeSnow() {
+      sDpr = Math.min(window.devicePixelRatio || 1, 2);
+      sW = window.innerWidth;
+      sH = window.innerHeight;
+      snowCanvas.width = Math.floor(sW * sDpr);
+      snowCanvas.height = Math.floor(sH * sDpr);
+      snowCanvas.style.width = `${sW}px`;
+      snowCanvas.style.height = `${sH}px`;
+      if (sCtx) sCtx.setTransform(sDpr, 0, 0, sDpr, 0, 0);
+
+      const targetCount = Math.min(110, Math.max(42, Math.floor((sW * sH) / 14500)));
+      while (flakes.length < targetCount) flakes.push(createFlake(true));
+      while (flakes.length > targetCount) flakes.pop();
     }
 
+    function drawCrystal(x, y, r, alpha, angle) {
+      sCtx.save();
+      sCtx.translate(x, y);
+      sCtx.rotate(angle);
+      sCtx.strokeStyle = `rgba(224, 242, 254, ${alpha})`;
+      sCtx.lineWidth = 1;
+      for (let i = 0; i < 3; i++) {
+        sCtx.rotate(Math.PI / 3);
+        sCtx.beginPath();
+        sCtx.moveTo(-r * 1.45, 0);
+        sCtx.lineTo(r * 1.45, 0);
+        sCtx.stroke();
+      }
+      sCtx.restore();
+    }
+
+    function renderSnow() {
+      if (!sCtx || !holidayEnabled) {
+        snowRafId = null;
+        return;
+      }
+      snowTime += 1;
+      windBias *= 0.96;
+      sCtx.clearRect(0, 0, sW, sH);
+
+      const isLight = root.getAttribute("data-theme") === "light";
+      const baseRgb = isLight ? "56, 189, 248" : "241, 245, 249";
+
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        f.y += f.speedY;
+        f.x += Math.sin(snowTime * f.swayFreq + f.phase) * f.swayAmp + windBias * (f.r * 0.25);
+
+        if (f.y > sH + 14) {
+          flakes[i] = createFlake(false);
+          continue;
+        }
+        if (f.x > sW + 14) f.x = -10;
+        if (f.x < -14) f.x = sW + 10;
+
+        if (f.crystal) {
+          drawCrystal(f.x, f.y, f.r, f.alpha * (isLight ? 0.65 : 0.9), snowTime * 0.01 + f.phase);
+        } else {
+          sCtx.fillStyle = `rgba(${baseRgb}, ${f.alpha * (isLight ? 0.6 : 0.92)})`;
+          sCtx.beginPath();
+          sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          sCtx.fill();
+        }
+      }
+
+      snowRafId = window.requestAnimationFrame(renderSnow);
+    }
+
+    snowStart = () => {
+      if (!holidayEnabled || snowRafId !== null) return;
+      resizeSnow();
+      snowRafId = window.requestAnimationFrame(renderSnow);
+    };
+
+    snowStop = () => {
+      if (snowRafId !== null) {
+        window.cancelAnimationFrame(snowRafId);
+        snowRafId = null;
+      }
+      sCtx?.clearRect(0, 0, sW, sH);
+    };
+
+    window.addEventListener("resize", resizeSnow);
     window.addEventListener("pointermove", (e) => {
-      if (e.pointerType === "touch") return;
-      moveGlow(e.clientX, e.clientY, 1);
+      if (e.pointerType !== "touch") {
+        windBias = Math.max(-2.2, Math.min(2.2, (e.movementX || 0) * 0.04));
+      }
     });
 
-    document.addEventListener("mouseleave", () => {
-      moveGlow(glowTargetX, glowTargetY, 0.45);
+    if (holidayEnabled) snowStart();
+  }
+
+  // --------------------------------------------------------------------------
+  // Interactive Christmas Reindeer Companion (Follow, Run, Stop/Vibe, Jump, Spin, Drag)
+  // --------------------------------------------------------------------------
+  let reindeerStart = () => {};
+  let reindeerStop = () => {};
+
+  if (reindeerEl && !prefersReducedMotion.matches) {
+    let rx = Math.min(window.innerWidth - 110, Math.max(40, window.innerWidth * 0.72));
+    let ry = Math.min(window.innerHeight - 100, Math.max(90, window.innerHeight * 0.24));
+    let targetX = rx;
+    let targetY = ry;
+    let vx = 0;
+    let vy = 0;
+    let facingLeft = false;
+
+    let jumpY = 0;
+    let jumpVel = 0;
+    let isSpinning = false;
+    let spinTimer = null;
+    let bubbleTimer = null;
+
+    let isGrabbed = false;
+    let grabOffsetX = 0;
+    let grabOffsetY = 0;
+    let grabStartX = 0;
+    let grabStartY = 0;
+    let grabMoved = false;
+    let isScreenDragging = false;
+    let reindeerRafId = null;
+
+    // Track circular/rapid mouse swirling to trigger playful spin
+    let lastAngle = null;
+    let cumulativeAngle = 0;
+    let angleResetTimer = null;
+    let lastMouseX = rx;
+    let lastMouseY = ry;
+
+    function showBubble(msg, duration = 1600) {
+      if (!reindeerBubble) return;
+      reindeerBubble.textContent = msg;
+      reindeerBubble.classList.add("is-visible");
+      window.clearTimeout(bubbleTimer);
+      bubbleTimer = window.setTimeout(() => {
+        reindeerBubble.classList.remove("is-visible");
+      }, duration);
+    }
+
+    function triggerJump(power = -8.5, message = null) {
+      if (jumpY > -2) {
+        jumpVel = power;
+        if (message) showBubble(message, 1200);
+      }
+    }
+
+    function triggerSpin(message = "Spin! ❄") {
+      if (isSpinning) return;
+      isSpinning = true;
+      reindeerEl.classList.add("state-spinning");
+      showBubble(message, 1400);
+      window.clearTimeout(spinTimer);
+      spinTimer = window.setTimeout(() => {
+        isSpinning = false;
+        reindeerEl.classList.remove("state-spinning");
+      }, 580);
+    }
+
+    function setTarget(clientX, clientY, isDragDash = false) {
+      if (isGrabbed) return;
+      const offsetX = clientX > window.innerWidth * 0.5 ? -56 : 24;
+      const offsetY = -36;
+      const clampedX = Math.max(12, Math.min(window.innerWidth - 88, clientX + offsetX));
+      const clampedY = Math.max(54, Math.min(window.innerHeight - 82, clientY + offsetY));
+
+      const jumpDeltaY = clientY - lastMouseY;
+      const distJump = Math.hypot(clampedX - rx, clampedY - ry);
+
+      // Jump when cursor leaps far or flicks sharply upward
+      if ((jumpDeltaY < -42 || distJump > 260) && Math.random() > 0.35) {
+        triggerJump(-7.8, isDragDash ? "Dash! ❄" : "Hop!");
+      }
+
+      // Detect swirling circular motion around reindeer to spin
+      const dx = clientX - (rx + 39);
+      const dy = clientY - (ry + 36);
+      if (Math.hypot(dx, dy) > 25 && Math.hypot(dx, dy) < 220) {
+        const angle = Math.atan2(dy, dx);
+        if (lastAngle !== null) {
+          let diff = angle - lastAngle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          cumulativeAngle += diff;
+          if (Math.abs(cumulativeAngle) > Math.PI * 1.85) {
+            cumulativeAngle = 0;
+            triggerSpin("Wheee! ✨");
+            triggerJump(-8.2);
+          }
+        }
+        lastAngle = angle;
+        window.clearTimeout(angleResetTimer);
+        angleResetTimer = window.setTimeout(() => {
+          cumulativeAngle = 0;
+          lastAngle = null;
+        }, 320);
+      }
+
+      lastMouseX = clientX;
+      lastMouseY = clientY;
+      targetX = clampedX;
+      targetY = clampedY;
+    }
+
+    function updateReindeer() {
+      if (!holidayEnabled) {
+        reindeerRafId = null;
+        return;
+      }
+
+      if (!isGrabbed) {
+        const dx = targetX - rx;
+        const dy = targetY - ry;
+        const dist = Math.hypot(dx, dy);
+
+        const ease = isScreenDragging ? 0.14 : 0.085;
+        vx = dx * ease;
+        vy = dy * ease;
+
+        // Clamp max speed so movement stays smooth
+        const speed = Math.hypot(vx, vy);
+        const maxSpeed = isScreenDragging ? 18 : 13;
+        if (speed > maxSpeed) {
+          vx = (vx / speed) * maxSpeed;
+          vy = (vy / speed) * maxSpeed;
+        }
+
+        if (dist > 1.5) {
+          rx += vx;
+          ry += vy;
+        } else {
+          vx = 0;
+          vy = 0;
+        }
+
+        // Face movement direction
+        if (Math.abs(dx) > 6) {
+          facingLeft = dx < 0;
+        }
+
+        // Vertical jump physics
+        if (jumpY < 0 || jumpVel < 0) {
+          jumpY += jumpVel;
+          jumpVel += 0.62;
+          if (jumpY >= 0) {
+            jumpY = 0;
+            jumpVel = 0;
+          }
+        }
+
+        const isJumping = jumpY < -2;
+        const isRunning = !isJumping && dist > 14;
+        const isVibing = !isJumping && !isRunning && !isSpinning;
+
+        reindeerEl.classList.toggle("state-jumping", isJumping);
+        reindeerEl.classList.toggle("state-running", isRunning);
+        reindeerEl.classList.toggle("state-vibing", isVibing);
+      } else {
+        reindeerEl.classList.remove("state-jumping", "state-running", "state-vibing");
+      }
+
+      reindeerEl.classList.toggle("is-facing-left", facingLeft);
+      reindeerEl.style.transform = `translate3d(${rx.toFixed(1)}px, ${(ry + jumpY).toFixed(1)}px, 0)`;
+
+      reindeerRafId = window.requestAnimationFrame(updateReindeer);
+    }
+
+    reindeerStart = () => {
+      if (!holidayEnabled || reindeerRafId !== null) return;
+      reindeerRafId = window.requestAnimationFrame(updateReindeer);
+      showBubble("Merry Christmas! ❄", 2200);
+    };
+
+    reindeerStop = () => {
+      if (reindeerRafId !== null) {
+        window.cancelAnimationFrame(reindeerRafId);
+        reindeerRafId = null;
+      }
+    };
+
+    // Direct grab/drag & click/tap on the reindeer itself
+    reindeerEl.addEventListener("pointerdown", (e) => {
+      if (!holidayEnabled) return;
+      e.stopPropagation();
+      isGrabbed = true;
+      grabMoved = false;
+      grabStartX = e.clientX;
+      grabStartY = e.clientY;
+      grabOffsetX = e.clientX - rx;
+      grabOffsetY = e.clientY - ry;
+      reindeerEl.classList.add("is-grabbed");
+      reindeerEl.setPointerCapture?.(e.pointerId);
+      showBubble("Caught me!", 1000);
+    });
+
+    reindeerEl.addEventListener("pointermove", (e) => {
+      if (!isGrabbed) return;
+      if (Math.hypot(e.clientX - grabStartX, e.clientY - grabStartY) > 6) {
+        grabMoved = true;
+      }
+      const nextX = Math.max(4, Math.min(window.innerWidth - 82, e.clientX - grabOffsetX));
+      const nextY = Math.max(20, Math.min(window.innerHeight - 76, e.clientY - grabOffsetY));
+      if (Math.abs(nextX - rx) > 1.5) facingLeft = nextX < rx;
+      rx = nextX;
+      ry = nextY;
+      targetX = rx;
+      targetY = ry;
+    });
+
+    function releaseReindeer(e) {
+      if (!isGrabbed) return;
+      isGrabbed = false;
+      reindeerEl.classList.remove("is-grabbed");
+      if (reindeerEl.hasPointerCapture?.(e.pointerId)) {
+        reindeerEl.releasePointerCapture(e.pointerId);
+      }
+      if (!grabMoved) {
+        // Click or tap on reindeer -> Jump + Spin!
+        triggerJump(-9.2);
+        triggerSpin("Merry Christmas! 🎄");
+      } else {
+        triggerJump(-6.5, "Wheee! ❄");
+      }
+    }
+
+    reindeerEl.addEventListener("pointerup", releaseReindeer);
+    reindeerEl.addEventListener("pointercancel", releaseReindeer);
+
+    reindeerEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        triggerJump(-9);
+        triggerSpin("Happy Holidays! ✨");
+      }
+    });
+
+    // Global mouse & touch following
+    window.addEventListener("pointerdown", (e) => {
+      if (!holidayEnabled || e.pointerType === "touch") return;
+      if (!reindeerEl.contains(e.target)) {
+        isScreenDragging = true;
+        setTarget(e.clientX, e.clientY, true);
+      }
+    });
+
+    window.addEventListener("pointerup", (e) => {
+      if (e.pointerType !== "touch") isScreenDragging = false;
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!holidayEnabled || e.pointerType === "touch" || isGrabbed) return;
+      setTarget(e.clientX, e.clientY, isScreenDragging || e.buttons === 1);
     });
 
     window.addEventListener(
       "touchstart",
       (e) => {
+        if (!holidayEnabled || isGrabbed) return;
         const t = e.touches[0];
-        if (!t) return;
-        moveGlow(t.clientX, t.clientY, 1);
+        if (!t || reindeerEl.contains(e.target)) return;
+        isScreenDragging = true;
+        setTarget(t.clientX, t.clientY, true);
+        triggerJump(-7.2);
       },
       { passive: true }
     );
@@ -388,9 +738,10 @@ Response: 200 OK -> { "predicted_price": "<model_output>" }`
     window.addEventListener(
       "touchmove",
       (e) => {
+        if (!holidayEnabled || isGrabbed) return;
         const t = e.touches[0];
         if (!t) return;
-        moveGlow(t.clientX, t.clientY, 1);
+        setTarget(t.clientX, t.clientY, true);
       },
       { passive: true }
     );
@@ -398,19 +749,31 @@ Response: 200 OK -> { "predicted_price": "<model_output>" }`
     window.addEventListener(
       "touchend",
       () => {
-        moveGlow(glowTargetX, glowTargetY, 0.5);
+        isScreenDragging = false;
       },
       { passive: true }
     );
 
-    window.addEventListener(
-      "touchcancel",
-      () => {
-        moveGlow(glowTargetX, glowTargetY, 0.5);
-      },
-      { passive: true }
-    );
+    if (holidayEnabled) reindeerStart();
   }
+
+  holidayToggle?.addEventListener("click", () => {
+    holidayEnabled = !holidayEnabled;
+    localStorage.setItem("portfolio-holiday", holidayEnabled ? "on" : "off");
+    root.classList.toggle("is-holiday-disabled", !holidayEnabled);
+    holidayToggle.classList.toggle("is-holiday-on", holidayEnabled);
+    holidayToggle.setAttribute("aria-pressed", String(holidayEnabled));
+
+    if (holidayEnabled) {
+      snowStart();
+      reindeerStart();
+      showToast("Christmas snow & reindeer enabled ❄");
+    } else {
+      snowStop();
+      reindeerStop();
+      showToast("Holiday animations paused");
+    }
+  });
 
   if (fxCanvas && !prefersReducedMotion.matches) {
     const ctx = fxCanvas.getContext("2d");

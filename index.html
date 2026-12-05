@@ -9,13 +9,91 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div id="bg-glow" class="bg-glow" aria-hidden="true"></div>
+  <canvas id="snow-canvas" class="snow-canvas" aria-hidden="true"></canvas>
   <canvas id="cursor-fx-canvas" class="cursor-fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Interactive Christmas Reindeer Companion -->
+  <div id="reindeer-companion" class="reindeer-companion" role="button" tabindex="0" aria-label="Interactive Christmas reindeer companion — click or drag to play">
+    <div id="reindeer-bubble" class="reindeer-bubble" aria-hidden="true">Merry Christmas!</div>
+    <div id="reindeer-flip" class="reindeer-flip">
+      <svg class="reindeer-svg" viewBox="0 0 96 88" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <radialGradient id="rd-nose-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fb7185" stop-opacity="0.95" />
+            <stop offset="55%" stop-color="#e11d48" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#e11d48" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse class="rd-shadow" cx="46" cy="81" rx="22" ry="4" fill="rgba(0,0,0,0.45)" />
+        <g class="rd-rig">
+          <!-- Back legs -->
+          <g class="rd-leg rd-leg-bl">
+            <rect x="27" y="53" width="6" height="19" rx="3" fill="#6b3e26" />
+            <rect x="27" y="68" width="6" height="5" rx="2" fill="#1e1b18" />
+          </g>
+          <g class="rd-leg rd-leg-fl">
+            <rect x="49" y="53" width="6" height="19" rx="3" fill="#6b3e26" />
+            <rect x="49" y="68" width="6" height="5" rx="2" fill="#1e1b18" />
+          </g>
+
+          <!-- Tail -->
+          <path class="rd-tail" d="M23 44 C16 40, 14 45, 19 49 Z" fill="#f3e8d2" />
+
+          <!-- Torso -->
+          <rect x="22" y="38" width="38" height="21" rx="10.5" fill="#8b5233" />
+          <path d="M28 53 Q41 59 54 53 Q50 58 41 58 Q32 58 28 53 Z" fill="#ebd6b5" />
+
+          <!-- Front-facing legs -->
+          <g class="rd-leg rd-leg-br">
+            <rect x="33" y="54" width="6.5" height="20" rx="3.2" fill="#9c5e3b" />
+            <rect x="33" y="70" width="6.5" height="5" rx="2" fill="#1e1b18" />
+          </g>
+          <g class="rd-leg rd-leg-fr">
+            <rect x="54" y="54" width="6.5" height="20" rx="3.2" fill="#9c5e3b" />
+            <rect x="54" y="70" width="6.5" height="5" rx="2" fill="#1e1b18" />
+          </g>
+
+          <!-- Scarf -->
+          <path class="rd-scarf-tail" d="M47 41 C38 44, 34 50, 39 54 C44 51, 48 47, 52 44 Z" fill="#e11d48" />
+          <path d="M46 37 Q56 42 63 37 L61 44 Q54 48 45 43 Z" fill="#f43f5e" />
+          <path d="M49 41 L59 42" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round" />
+
+          <!-- Head & Antlers -->
+          <g class="rd-head">
+            <!-- Antlers -->
+            <path d="M55 18 C52 11, 47 9, 44 5 M49 12 L44 13 M52 10 L54 5" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M64 17 C67 10, 72 8, 76 4 M69 11 L75 12 M66 9 L64 4" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round" />
+
+            <!-- Ears -->
+            <ellipse cx="51" cy="22" rx="4.5" ry="2.6" transform="rotate(-24 51 22)" fill="#7a462b" />
+            <ellipse cx="69" cy="21" rx="4.5" ry="2.6" transform="rotate(20 69 21)" fill="#9c5e3b" />
+
+            <!-- Neck & Head -->
+            <path d="M48 40 L52 26 L65 26 L62 41 Z" fill="#8b5233" />
+            <circle cx="61" cy="27" r="11" fill="#9c5e3b" />
+            <!-- Muzzle -->
+            <ellipse cx="72" cy="30" rx="8" ry="6" fill="#ebd6b5" />
+
+            <!-- Eye -->
+            <g class="rd-eye">
+              <circle cx="63" cy="25" r="2.2" fill="#0f172a" />
+              <circle cx="63.7" cy="24.2" r="0.75" fill="#ffffff" />
+            </g>
+
+            <!-- Rudolph Glowing Nose -->
+            <circle class="rd-nose-halo" cx="79" cy="29" r="7.5" fill="url(#rd-nose-glow)" />
+            <circle class="rd-nose" cx="79" cy="29" r="3.2" fill="#f43f5e" />
+            <circle cx="78.1" cy="28" r="0.9" fill="#ffe4e6" />
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
   <!-- Header & Navigation -->
@@ -42,6 +120,21 @@
       </div>
 
       <div class="nav-actions">
+        <button
+          type="button"
+          class="icon-btn is-holiday-on"
+          id="holiday-toggle"
+          aria-pressed="true"
+          aria-label="Toggle snowfall and reindeer"
+          title="Toggle Christmas snow & reindeer"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="2" x2="12" y2="22"></line>
+            <line x1="3.34" y1="7" x2="20.66" y2="17"></line>
+            <line x1="3.34" y1="17" x2="20.66" y2="7"></line>
+          </svg>
+        </button>
+
         <button
           type="button"
           class="icon-btn"
@@ -83,9 +176,11 @@
     <section class="hero section" id="about">
       <div class="container hero-grid">
         <div class="hero-content">
-          <div class="status-pill">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span>Open to Python Developer &amp; Backend Trainee Roles</span>
+          <div class="hero-pills">
+            <div class="status-pill">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>Open to Python Developer &amp; Backend Trainee Roles</span>
+            </div>
           </div>
 
           <h1 class="hero-title">
