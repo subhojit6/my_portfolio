@@ -321,10 +321,96 @@ Response: 200 OK -> { "predicted_price": "<model_output>" }`
   }
 
   // --------------------------------------------------------------------------
-  // Coding numbers & dragging line canvas effect
+  // Background glow spotlight (mouse move + mobile touch) & coding trail
   // --------------------------------------------------------------------------
+  const bgGlowEl = document.getElementById("bg-glow");
   const fxCanvas = document.getElementById("cursor-fx-canvas");
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  if (bgGlowEl && !prefersReducedMotion.matches) {
+    let glowTargetX = window.innerWidth * 0.5;
+    let glowTargetY = window.innerHeight * 0.28;
+    let glowCurrentX = glowTargetX;
+    let glowCurrentY = glowTargetY;
+    let glowTargetAlpha = 0.55;
+    let glowCurrentAlpha = 0.55;
+    let glowRafId = null;
+
+    function tickGlow() {
+      glowCurrentX += (glowTargetX - glowCurrentX) * 0.14;
+      glowCurrentY += (glowTargetY - glowCurrentY) * 0.14;
+      glowCurrentAlpha += (glowTargetAlpha - glowCurrentAlpha) * 0.08;
+
+      bgGlowEl.style.setProperty("--glow-x", `${glowCurrentX.toFixed(1)}px`);
+      bgGlowEl.style.setProperty("--glow-y", `${glowCurrentY.toFixed(1)}px`);
+      bgGlowEl.style.setProperty("--glow-alpha", glowCurrentAlpha.toFixed(3));
+
+      const settled =
+        Math.abs(glowTargetX - glowCurrentX) < 0.35 &&
+        Math.abs(glowTargetY - glowCurrentY) < 0.35 &&
+        Math.abs(glowTargetAlpha - glowCurrentAlpha) < 0.005;
+
+      if (!settled) {
+        glowRafId = window.requestAnimationFrame(tickGlow);
+      } else {
+        glowRafId = null;
+      }
+    }
+
+    function moveGlow(x, y, alpha = 1) {
+      glowTargetX = x;
+      glowTargetY = y;
+      glowTargetAlpha = alpha;
+      if (glowRafId === null) {
+        glowRafId = window.requestAnimationFrame(tickGlow);
+      }
+    }
+
+    window.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      moveGlow(e.clientX, e.clientY, 1);
+    });
+
+    document.addEventListener("mouseleave", () => {
+      moveGlow(glowTargetX, glowTargetY, 0.45);
+    });
+
+    window.addEventListener(
+      "touchstart",
+      (e) => {
+        const t = e.touches[0];
+        if (!t) return;
+        moveGlow(t.clientX, t.clientY, 1);
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "touchmove",
+      (e) => {
+        const t = e.touches[0];
+        if (!t) return;
+        moveGlow(t.clientX, t.clientY, 1);
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "touchend",
+      () => {
+        moveGlow(glowTargetX, glowTargetY, 0.5);
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "touchcancel",
+      () => {
+        moveGlow(glowTargetX, glowTargetY, 0.5);
+      },
+      { passive: true }
+    );
+  }
 
   if (fxCanvas && !prefersReducedMotion.matches) {
     const ctx = fxCanvas.getContext("2d");
@@ -359,8 +445,8 @@ Response: 200 OK -> { "predicted_price": "<model_output>" }`
     function getPalette() {
       const isLight = root.getAttribute("data-theme") === "light";
       return isLight
-        ? ["#4f46e5", "#0284c7", "#7c3aed"]
-        : ["#818cf8", "#38bdf8", "#c084fc"];
+        ? ["#6d28d9", "#0284c7", "#db2777", "#4f46e5"]
+        : ["#a78bfa", "#38bdf8", "#f472b6", "#818cf8"];
     }
 
     function spawnCodeParticle(x, y, burst) {

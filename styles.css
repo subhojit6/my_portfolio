@@ -4,28 +4,29 @@
    ========================================================================== */
 
 :root {
-  --bg: #070a14;
-  --bg-alt: #0c1120;
-  --surface: rgba(17, 24, 44, 0.78);
-  --surface-hover: rgba(23, 32, 58, 0.9);
-  --surface-code: #0a0e1a;
-  --border: rgba(148, 163, 184, 0.16);
-  --border-strong: rgba(148, 163, 184, 0.3);
+  --bg: #020308;
+  --bg-alt: rgba(6, 8, 18, 0.78);
+  --surface: rgba(9, 13, 26, 0.74);
+  --surface-hover: rgba(14, 20, 40, 0.9);
+  --surface-code: #04060e;
+  --border: rgba(148, 163, 184, 0.13);
+  --border-strong: rgba(167, 139, 250, 0.34);
 
   --text: #f8fafc;
   --text-muted: #94a3b8;
   --text-soft: #cbd5e1;
 
-  --accent: #6366f1;
-  --accent-bright: #818cf8;
+  --accent: #7c3aed;
+  --accent-bright: #a78bfa;
   --accent-secondary: #38bdf8;
-  --accent-tertiary: #a855f7;
-  --accent-glow: rgba(99, 102, 241, 0.16);
-  --accent-border: rgba(99, 102, 241, 0.4);
+  --accent-tertiary: #ec4899;
+  --accent-glow: rgba(124, 58, 237, 0.18);
+  --accent-border: rgba(139, 92, 246, 0.42);
+  --grad-aurora: linear-gradient(135deg, #8b5cf6 0%, #6366f1 35%, #38bdf8 72%, #ec4899 100%);
 
-  --header-bg: rgba(7, 10, 20, 0.84);
-  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.5);
-  --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.25);
+  --header-bg: rgba(2, 3, 8, 0.8);
+  --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.68);
+  --shadow-sm: 0 10px 28px rgba(0, 0, 0, 0.4);
   --inner-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -87,11 +88,70 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
   background-image:
-    radial-gradient(circle at 12% 0%, rgba(99, 102, 241, 0.14), transparent 42%),
-    radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.11), transparent 38%),
-    linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    radial-gradient(circle at 10% 0%, rgba(124, 58, 237, 0.12), transparent 44%),
+    radial-gradient(circle at 90% 8%, rgba(56, 189, 248, 0.09), transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(236, 72, 153, 0.07), transparent 46%),
+    linear-gradient(rgba(148, 163, 184, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+}
+
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* Interactive Background Glow (Mouse + Mobile Touch) */
+.bg-glow {
+  --glow-x: 50vw;
+  --glow-y: 25vh;
+  --glow-alpha: 0.55;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.bg-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      440px circle at var(--glow-x) var(--glow-y),
+      rgba(139, 92, 246, calc(0.28 * var(--glow-alpha))),
+      rgba(56, 189, 248, calc(0.16 * var(--glow-alpha))) 36%,
+      rgba(236, 72, 153, calc(0.09 * var(--glow-alpha))) 62%,
+      transparent 78%
+    ),
+    radial-gradient(
+      860px circle at var(--glow-x) var(--glow-y),
+      rgba(99, 102, 241, calc(0.15 * var(--glow-alpha))),
+      transparent 72%
+    );
+}
+
+.bg-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(167, 139, 250, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.14) 1px, transparent 1px);
+  background-size: 44px 44px;
+  opacity: calc(0.95 * var(--glow-alpha));
+  -webkit-mask-image: radial-gradient(340px circle at var(--glow-x) var(--glow-y), #000 0%, transparent 100%);
+  mask-image: radial-gradient(340px circle at var(--glow-x) var(--glow-y), #000 0%, transparent 100%);
+}
+
+[data-theme="light"] .bg-glow::before {
+  opacity: 0.38;
+}
+
+[data-theme="light"] .bg-glow::after {
+  opacity: 0.25;
 }
 
 a {
@@ -190,8 +250,8 @@ pre {
   height: 34px;
   border-radius: 9px;
   color: #fff;
-  background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
-  box-shadow: 0 6px 16px rgba(99, 102, 241, 0.28);
+  background: var(--grad-aurora);
+  box-shadow: 0 6px 18px rgba(124, 58, 237, 0.34);
 }
 
 .brand-mark svg {
@@ -306,13 +366,13 @@ pre {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+  background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 45%, #0ea5e9 100%);
   color: #ffffff;
-  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.28);
+  box-shadow: 0 8px 28px rgba(124, 58, 237, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .btn-primary:hover {
-  box-shadow: 0 12px 28px rgba(56, 189, 248, 0.34);
+  box-shadow: 0 12px 34px rgba(56, 189, 248, 0.36), 0 0 24px rgba(236, 72, 153, 0.22);
 }
 
 .btn-secondary {
@@ -382,7 +442,7 @@ pre {
 }
 
 .gradient-text {
-  background: linear-gradient(120deg, var(--accent-bright), var(--accent-secondary), var(--accent-tertiary));
+  background: linear-gradient(125deg, #c084fc 0%, #818cf8 32%, #38bdf8 68%, #f472b6 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -673,8 +733,8 @@ pre {
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
-  opacity: 0.65;
+  background: var(--grad-aurora);
+  opacity: 0.78;
 }
 
 .highlight-card:hover {
@@ -1087,9 +1147,12 @@ pre {
 
 .edu-card {
   background: var(--surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 1.2rem 1.3rem;
+  box-shadow: var(--inner-sheen);
 }
 
 .edu-header {
@@ -1137,9 +1200,12 @@ pre {
   gap: 1rem;
   align-items: flex-start;
   background: var(--surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 1.25rem;
+  box-shadow: var(--inner-sheen);
 }
 
 .achievement-icon {
@@ -1178,10 +1244,12 @@ pre {
   gap: 2.5rem;
   align-items: start;
   background: var(--surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 2.25rem;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-sm), var(--inner-sheen);
 }
 
 .contact-methods {
@@ -1453,7 +1521,8 @@ a.contact-value:hover {
     scroll-behavior: auto;
   }
 
-  .cursor-fx-canvas {
+  .cursor-fx-canvas,
+  .bg-glow {
     display: none;
   }
 
